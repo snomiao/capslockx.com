@@ -34,6 +34,7 @@
         <a href="https://snolab.github.io/CapsLockX/" class="cta-button"
           >Docs</a
         >
+        <a href="/clx-lang/" class="cta-button">clx language</a>
         <a href="https://github.com/snolab/CapsLockX" class="cta-button"
           >GitHub</a
         >
@@ -41,6 +42,26 @@
     </div>
 
     <div class="container">
+      <section class="news" aria-labelledby="news-title">
+        <div>
+          <p class="news-label">New</p>
+          <h2 id="news-title">The clx language</h2>
+          <p>
+            Write down what to click, type and wait for, by the names you see
+            on the screen. <code>clx-do</code> does it, on macOS and Windows.
+            The manual has a prompt and examples that run right in the page.
+          </p>
+          <a href="/clx-lang/" class="cta-button">Try it in your browser</a>
+          <p class="news-note">
+            For your own computer you need a beta after 2.2.0-beta.7.
+          </p>
+        </div>
+        <pre class="code-snippet"><code>fill inputbox "Search" with "tea"
+wait text "* results" 10s
+click first button "Add"
+assert text "1 item"</code></pre>
+      </section>
+
       <section class="story-section">
         <h2>The Story Behind CapsLockX</h2>
         <p>
@@ -297,7 +318,8 @@
       <p>
         Created by <a href="https://github.com/snomiao">snomiao</a> |
         <a href="https://github.com/snolab/CapsLockX">GitHub Repository</a> |
-        <a href="https://snolab.github.io/CapsLockX/">Docs</a>
+        <a href="https://snolab.github.io/CapsLockX/">Docs</a> |
+        <a href="/clx-lang/">clx language</a>
       </p>
     </footer>
 

@@ -1,4 +1,5 @@
-# Publish the CapsLockX design notes at /lab, without anyone copying files.
+# Publish the CapsLockX design notes at /lab, and the manual of the clx language at
+# /clx-lang, without anyone copying files.
 #
 # `lab/` here is a copy of `lab/` in snolab/CapsLockX, and it was made by hand
 # (commit 7cb0183). It went stale immediately: the live site serves four design
@@ -45,13 +46,15 @@ jobs:
 
       # Only the lab directory, and only the tip: this is a copy of design notes,
       # not a mirror of the project's history.
-      - name: Fetch lab/ from CapsLockX
+      - name: Fetch lab/ and the manual from CapsLockX
         uses: actions/checkout@v4
         with:
           repository: snolab/CapsLockX
           ref: main
           path: .source
-          sparse-checkout: lab
+          sparse-checkout: |
+            lab
+            docs/clx-lang
           sparse-checkout-cone-mode: false
           fetch-depth: 1
 
@@ -81,6 +84,14 @@ jobs:
             --exclude '/index.html' \
             .source/lab/ lab/
 
+          # The manual of the clx language, without what only builds and checks it.
+          test -f .source/docs/clx-lang/index.html || { echo "no manual in the source repo" >&2; exit 1; }
+          rsync -a --delete \
+            --exclude 'build.sh' \
+            --exclude 'check.cjs' \
+            --exclude 'clx-do.source' \
+            .source/docs/clx-lang/ clx-lang/
+
           rm -rf .source
 
           # A synced page nobody links to is published and unreachable. The index
@@ -101,13 +112,13 @@ jobs:
           # nothing else — and the run would end having published nothing. (It read
           # as working here only because two existing pages happened to change in
           # the same sync.)
-          git add -A lab
-          if git diff --cached --quiet -- lab; then
+          git add -A lab clx-lang
+          if git diff --cached --quiet -- lab clx-lang; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "lab/ is already up to date"
+            echo "lab/ and clx-lang/ are already up to date"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
-            git -c color.ui=never diff --cached --stat -- lab | tail -25
+            git -c color.ui=never diff --cached --stat -- lab clx-lang | tail -25
           fi
 
       - name: Commit and push
@@ -118,11 +129,11 @@ jobs:
           git config user.email "noreply@github.com"
           # Already staged by the copy step, which had to stage in order to see new
           # files at all. Repeated for correctness if the two are ever reordered.
-          git add -A lab
+          git add -A lab clx-lang
           # The source commit is recorded so a published page can always be traced
           # back to the revision it came from.
           source_sha="$(git rev-parse HEAD)"
-          git commit -m "chore(lab): sync design notes from CapsLockX
+          git commit -m "chore(lab): sync design notes and the manual from CapsLockX
 
           Synced by .github/workflows/sync-lab.yml from snolab/CapsLockX@main."
           git push
