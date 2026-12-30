@@ -224,6 +224,10 @@
           if (rest[0] === "ping") return "capslockx (the window in this page)";
           if (rest[0] === "pos") return this.pointer.join(" ");
           if (rest[0] === "mode") return this.mode;
+          if (rest[0] === "caps") {
+            return JSON.stringify({ clx: "the window in this page", system: "page", language: "draft", act: "ok", points: "ok", read: "ok", ocr: "ok", capture: "not_supported: this page has no files", whole_screen: "ok" });
+          }
+          if (rest[0] === "capture") throw "not_supported: this page has no files, so try it with clx-do on your computer";
           if (rest[0] === "tree") {
             this.pass(30);
             return JSON.stringify(this.tree());

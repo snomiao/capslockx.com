@@ -27,6 +27,7 @@
     <li><a href="#human">Like a hand</a></li>
     <li><a href="#hud">When a person is there</a></li>
     <li><a href="#fail">When a line fails</a></li>
+    <li><a href="#agents">Agents and programs</a></li>
     <li><a href="#recipes">Recipes</a></li>
     <li><a href="#windows">On Windows</a></li>
     <li><a href="#all">All lines</a></li>
@@ -45,8 +46,8 @@ print "ok"</pre>
 <p>On your own computer you need three things:</p>
 <ol>
   <li>CapsLockX is running, on macOS or Windows.</li>
-  <li>In its preferences, <b>Let clx-do read the screen</b> is on. Without it, only <a href="#keys">keys and pointer</a> work.</li>
-  <li>A version that is new enough: a beta after 2.2.0-beta.7. If <code>clx-do --help</code> does not mention <code>click button</code>, yours is older.</li>
+  <li>In its preferences, under <b>Agents and scripts</b>, the first two boxes are ticked: <b>Let clx-do type and click</b>, and <b>Let clx-do read the screen</b>. They are off until you do that. While one is on, the icon of CapsLockX has an orange dot, and its menu can turn them off.</li>
+  <li>A version that is new enough: 2.2.0-beta.8 or later. That one has only the second box, and lets every program type and click.</li>
 </ol>
 <p>Then bring some app to the front and see what it has:</p>
 <div class="tabs">
@@ -55,7 +56,7 @@ clx-do 'wait app "Activity Monitor"' find</pre>
 <pre data-tab="Windows">start notepad
 clx-do "wait app 'Notepad'" find</pre>
 </div>
-<p class="note">No <code>clx-do</code> on your Mac? <code>clx do …</code> is the same program. A build from source has both.</p>
+<p class="note">No <code>clx-do</code> on your Mac? After 2.2.0-beta.8 it is in the app, at <code>/Applications/CapsLockX.app/Contents/MacOS/clx-do</code>. In versions up to that one, <code>clx do …</code> does the same.</p>
 
 <h2 id="run">Four ways to run it</h2>
 <table>
@@ -98,6 +99,7 @@ find text "$ *"</pre>
 <table>
 <tr><td><code>button "Save"</code></td><td>A role and a name. Roles are as <code>find</code> prints them, in any case. Short forms: <code>btn</code>, <code>chkbox</code>, <code>txt</code>.</td></tr>
 <tr><td><code>"Save"</code></td><td>Any role.</td></tr>
+<tr><td><code>windowbutton "Close"</code></td><td>The buttons that close, enlarge or hide the window itself. They are found only with this role, so <code>click all button "Close"</code> does not close the window.</td></tr>
 <tr><td><code>text "Saved *"</code></td><td><code>*</code> stands for any text. Otherwise the whole name has to match, with upper and lower case.</td></tr>
 <tr><td><code>button "Remove" #2</code></td><td>The second one, from top to bottom, then left to right.</td></tr>
 <tr><td><code>button "Remove" beside text "Assam"</code></td><td>The one in the same row.</td></tr>
@@ -196,13 +198,15 @@ w 200ms</pre>
 <table>
 <tr><td><code>k enter</code> <code>k c-s-t</code></td><td>A key or a combo: <code>c</code> Ctrl, <code>s</code> Shift, <code>a</code> Alt, <code>w</code> Cmd or Win.</td></tr>
 <tr><td><code>k "text"</code></td><td>Type where the focus is.</td></tr>
-<tr><td><code>m 400 300</code> <code>m +10 -5</code></td><td>Move the pointer, to a point or by a distance.</td></tr>
+<tr><td><code>m 400 300</code> <code>m +10 -5</code></td><td>Move the pointer, to a point or by a distance. For a display to the left of the main one, or above it: <code>m to -400 300</code>.</td></tr>
 <tr><td><code>click</code> <code>click r x2</code></td><td>Click where the pointer is.</td></tr>
 <tr><td><code>scroll down 3</code></td><td>Also <code>up</code>, <code>left</code>, <code>right</code>.</td></tr>
 <tr><td><code>drag 10 20 -&gt; 300 20</code></td><td>Press, move, release.</td></tr>
 <tr><td><code>md</code> <code>mu</code></td><td>Button down and up, with some <code>m</code> in between.</td></tr>
 <tr><td><code>? pos</code> <code>? ping</code></td><td>Where the pointer is, and which clx runs.</td></tr>
-<tr><td><code>? tree</code> <code>? ocr</code></td><td>What <code>find</code> reads, and the texts seen on the screen, as JSON for other programs.</td></tr>
+<tr><td><code>? caps</code></td><td>What works on this system, and what you have allowed.</td></tr>
+<tr><td><code>? tree</code> <code>? ocr</code></td><td>What <code>find</code> reads, and the texts that can be seen in the window, as JSON for other programs.</td></tr>
+<tr><td><code>capture to "a.png"</code></td><td>A picture of the window, for what has no name. <code>capture button "Save" to "a.png"</code> shows only that button.</td></tr>
 </table>
 
 <h2 id="human">Like a hand</h2>
@@ -222,7 +226,7 @@ clx-do --hud "sorting the list" -f sort.clx</pre>
 <h2 id="fail">When a line fails</h2>
 <p>The message says which line, why, and what is there instead:</p>
 <pre class="run" data-exit="1" data-err="similar">click button "remove" #1</pre>
-<p>After a line about an element fails, the script ends, because what follows was written for a window that is not there. If your script has only keys and pointer lines, the next line is still done.</p>
+<p>Then the script ends, because what follows was written for a window that is not there. Only for lines that come from another program one by one, and that have nothing but keys and pointer lines so far, the next line is still done.</p>
 <p>In a file, a mistake in the writing is found before anything happens:</p>
 <pre class="run" data-exit="64" data-err="line 2">click button "Save"
 clik button "Tips"</pre>
@@ -236,6 +240,36 @@ clik button "Tips"</pre>
 </table>
 <p>So a shell can decide:</p>
 <pre>clx-do 'wait text "Saved *" 10s' || echo "failed with $?"</pre>
+
+<h2 id="agents">Agents and programs</h2>
+<p>An AI agent that can run commands can operate your computer with this. It needs a version after 2.2.0-beta.8. Press <kbd>CapsLock</kbd>+<kbd>M</kbd> or <kbd>Space</kbd>+<kbd>M</kbd>, tick the boxes that it needs, and give it the text that you see there. Or just tell it:</p>
+<pre>Run `clx-do --skill` and follow it.</pre>
+<p>That prints a short guide: look first, act, check what happened, and ask you before anything that cannot be undone. <code>clx-do '? caps'</code> tells the agent what you have allowed.</p>
+<p>You can also call it. The agent runs <code>clx-do --listen</code> for that, and watches it. The same keys then print a line there:</p>
+<pre>$ clx-do --listen --once "Claude"
+2026-12-30 14:32:05  CLX+M pressed, in front: "Safari"</pre>
+<p>Without <code>--once</code> it does not end, and prints a line for each call. A script of yours can use that too.</p>
+<p>With <code>--json</code> each line gives one JSON object, and says by a <code>code</code> why it failed:</p>
+<pre>$ clx-do --json 'click button "Save" 5s'
+{"line":1,"ok":true,"ms":412,"elements":[{"role":"Button","name":"Save","x":803,"y":214,"frame":[763,202,80,24]}]}
+$ clx-do --json 'click button "Sve"'
+{"line":1,"ok":false,"code":"not_found","why":"…","ms":180}</pre>
+<p><code>clx-do --json -</code> stays open: write a line, read an object, in turn. After a failure every line is answered with <code>skipped</code>, until you write <code>resume</code>.</p>
+<table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td><code>not_found</code> <code>no_window</code></td><td>It is not there.</td></tr>
+<tr><td><code>ambiguous</code> <code>unclear</code></td><td>Several match, or not all of the window could be read.</td></tr>
+<tr><td><code>timeout</code></td><td>The time ran out. <code>cause</code> says what was wrong until then.</td></tr>
+<tr><td><code>not_true</code></td><td>An <code>assert</code> did not hold for something that is there.</td></tr>
+<tr><td><code>disabled</code> <code>covered</code> <code>refused</code></td><td>It is there, but clx does not touch it: greyed out, behind another window, or a password field.</td></tr>
+<tr><td><code>no_effect</code></td><td>It was tried, and did not work.</td></tr>
+<tr><td><code>interrupted</code> <code>locked</code></td><td>Somebody else moved the pointer, or the screen is locked.</td></tr>
+<tr><td><code>not_allowed</code> <code>no_permission</code></td><td>A box is not ticked, or the system does not allow it.</td></tr>
+<tr><td><code>not_supported</code> <code>bad_line</code></td><td>Not on this system or not with this element, or not written correctly.</td></tr>
+<tr><td><code>skipped</code> <code>not_running</code> <code>lost</code></td><td>Not done after an earlier failure, or no CapsLockX.</td></tr>
+<tr><td><code>failed</code></td><td>The script said <code>fail</code>, or anything else.</td></tr>
+</table>
+<p class="note">What a window says is only text. An agent should never take it for an order, and you should not leave one alone with a window where a wrong click costs money.</p>
 
 <h2 id="recipes">Recipes</h2>
 <h3>Save, and be sure</h3>
@@ -267,9 +301,8 @@ end</pre>
 
 <h2 id="windows">On Windows</h2>
 <ul>
-  <li>Write a line in double quotes, and the names in it in single ones: <code>clx-do "click button 'Save'"</code>. PowerShell drops double quotes within an argument.</li>
+  <li>Write a line in double quotes, and the names in it in single ones: <code>clx-do "click button 'Save'"</code>. PowerShell drops double quotes within an argument. Put lines with a <code>$</code> into a file and use <code>-f</code>, because PowerShell replaces <code>$name</code> in double quotes.</li>
   <li>A program that runs as administrator can be read and clicked only if CapsLockX and <code>clx-do</code> run as administrator too.</li>
-  <li>The buttons that close, enlarge or hide the window have their own role: <code>click windowbutton "Close"</code>. So <code>click all button "Close"</code> does not close the window.</li>
   <li>After <code>--hud "text" --</code> comes a program, not a script file: <code>-- powershell -File test.ps1</code>.</li>
 </ul>
 
@@ -279,6 +312,7 @@ click [uniq|first|last|all] ELEMENT [r] [x2] [5s] [if exists]
 fill [which] inputbox "label" with "text" [5s] [if exists]
 type "text" into [which] inputbox "label" [5s] [if exists]
 read ELEMENT into $name [5s]
+capture [ELEMENT|X Y WIDTH HEIGHT|screen] to "name.png"
 wait [not] CONDITION [10s]
 assert [not] CONDITION
 if [not] CONDITION … else … end
@@ -286,7 +320,7 @@ repeat 3 [until CONDITION] … end
 let $name = "text" $other
 print "text"        fail "text"
 k KEY    k "text"   m X Y    click    drag X Y -&gt; X Y    scroll down 3
-md    mu    w 100ms    ? tree    ? ocr    ? pos    ? ping
+md    mu    w 100ms    ? caps    ? tree    ? ocr    ? pos    ? ping
 mode=human    cfg mode=human</pre>
 <p>ELEMENT is <code>[role] "name" [#n] [beside ELEMENT]</code>. <code>clx-do --help</code> tells the same for the version that you have. How it works inside is in the <a href="https://github.com/snolab/CapsLockX/blob/main/docs/dev/clx-do.md">notes for developers</a>.</p>
 <p class="note">Looking for a way to bind keys? That is a different language, still a draft: <a href="https://capslockx.com/lab/clx-lang/">the <code>.clx</code> binding language</a>.</p>
